@@ -1,0 +1,13 @@
+# Oyuncu anahtarları ve oyun kayıtları: asla yükleme
+saves/
+
+# Ekran görüntüleri ve geçici dosyalar
+Claude outputs/
+node_modules/
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+.env
+.claude/

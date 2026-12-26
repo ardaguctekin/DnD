@@ -1,0 +1,13 @@
+{
+  "n": "Örnek paket (bu dosyayı kopyalayıp adını değiştir; ORNEK ile başlayanlar yüklenmez)",
+  "monsters": {
+    "kor_bekci": { "n": "Kor Bekçi", "base": "orc", "cr": 2, "hp": 45, "ac": 15, "multi": 2, "a": [["Köz Baltası", 5, [["1d10+3", "slashing"], ["1d6", "fire"]], 5]], "imm": ["fire"], "look": { "skin": "#7a2a1a", "cloth": "#2a1a1a", "sc": 1.15 } }
+  },
+  "items": {
+    "koz_kilici": { "t": "weapon", "base": "longsword", "n": "Köz Kılıcı", "dmg": "1d8", "plus": 1, "xd": ["1d6", "fire"], "r": 2, "g": 900, "d": "Kabzası her zaman ılıktır." },
+    "sis_yuzugu": { "t": "trinket", "n": "Sis Yüzüğü", "m": { "stealth": 3, "ac": 1 }, "r": 2, "g": 1200 }
+  },
+  "spells": {
+    "koz_yagmuru": { "n": "Köz Yağmuru", "lv": 2, "kind": "area", "shape": "sphere", "size": 15, "rng": 90, "dmg": "4d6", "type": "fire", "sv": "dex", "cl": ["wizard", "sorcerer", "druid"], "d": "Gökten kor yağar." }
+  }
+}

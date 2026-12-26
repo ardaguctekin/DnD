@@ -1,0 +1,6 @@
+// Karakterlerin oynayabildiği rol hareketleri: [ad, simge, sürekli mi]. Anahtarlar hareket.bin içindeki kayıt adlarıdır.
+export const EMO = {
+  selam: ['Selam ver', 'high-five'], reverans: ['Diz çök', 'kneeling'], egil: ['Eğilerek selamla', 'charm'], evet: ['Onayla', 'check-mark'], hayir: ['Reddet', 'cancel'], saskin: ['Şaşır', 'uncertainty'], gul: ['Gül', 'jester-hat', 1], kizgin: ['Öfkelen', 'angry-eyes'], hakaret: ['Meydan oku', 'shouting'], asker: ['Asker selamı', 'black-flag'],
+  sevin: ['Sevin', 'party-popper'], zafer2: ['Zafer', 'trophy'], alkis: ['Alkışla', 'glowing-hands', 1], konus2: ['Anlat', 'talk', 1], kolbagli: ['Kollarını bağla', 'armor-vest', 1], dinle: ['Dinle', 'human-ear', 1], otur: ['Otur', 'meditation', 1], medite: ['Meditasyon', 'lotus', 1], dua: ['Dua et', 'prayer', 1], agla: ['Ağla', 'tear-tracks', 1],
+  dans: ['Dans et', 'ballerina-shoes', 1], dans2: ['Han dansı', 'boots', 1], dans3: ['Coş', 'party-flags', 1], lavta: ['Lavta çal', 'lyre', 1], sarki: ['Şarkı söyle', 'musical-notes', 1], davul: ['Davul çal', 'drum', 1], cekic: ['Çekiç salla', 'anvil-impact', 1], kaz: ['Kaz', 'spade', 1], takla: ['Takla at', 'acrobatic'], cekkilic: ['Silahına davran', 'drop-weapon'],
+};
