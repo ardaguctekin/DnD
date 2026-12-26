@@ -245,6 +245,39 @@ export function vision(s, viewers, L) {
 export const isLit = (L, i) => L[i * 3] + L[i * 3 + 1] + L[i * 3 + 2] > .55;
 
 /** Saldırı bağlamı: avantaj, siper, yükseklik ve isabet şansı */
+// Exact preview for one attack roll. Resolve the d20 first, then add the
+// independent damage-free modifiers (Bless, Bane, etc.) to the chosen die.
+function attackChance(a, at, ac, hi, ad) {
+  const crit = critMin(a, at), fate = last(a, 'fate');
+  const first = a.marks?.includes('mk_first') && !a.turn?.mf ? profOf(a.level) : 0;
+  const need = ac - at.hit - hi - first;
+  function chance(bonus) {
+    const target = Math.max(2, Math.min(crit, Math.ceil(need - bonus)));
+    if (fate) return Number(fate >= target);
+    let p = (21 - target) / 20;
+    if (a.race === 'halfling') p += p / 20;
+    return ad > 0 ? 1 - (1 - p) ** 2 : ad < 0 ? p * p : p;
+  }
+  const dice = list(a, 'atkDie');
+  if (!dice.length) return chance(0);
+  // Sliding sums keep each die linear in the number of possible totals.
+  let offset = 0, weights = [1];
+  for (const expr of dice) for (const part of parseDice(expr) || []) {
+    if (part.k !== undefined) { offset += part.s * part.k; continue; }
+    for (let i = 0; i < part.n; i++) {
+      offset += part.s > 0 ? 1 : -part.f;
+      const next = new Array(weights.length + part.f - 1);
+      let sum = 0;
+      for (let j = 0; j < next.length; j++) {
+        sum += (weights[j] || 0) - (weights[j - part.f] || 0);
+        next[j] = sum / part.f;
+      }
+      weights = next;
+    }
+  }
+  return weights.reduce((p, w, i) => p + w * chance(i + offset), 0);
+}
+
 export function atkContext(s, a, b, at, actors, set = {}) {
   const adv = [], dis = [], ca = conds(a), cb = conds(b), d = gap(a, b);
   if (any(b, 'vow') && b.effects.some(e => e.m?.vow && e.src === a.id)) adv.push('Yeminli düşman'); if (any(a, 'foresee')) adv.push('Öngörü'); if (subIs(a, 'rogue', 1, 3) && b.turn && b.turn.fresh) adv.push('Suikast'); if (at.melee && actors.some(o => o.id !== a.id && o.team === a.team && o.scene === a.scene && subIs(o, 'barbarian', 1, 6) && any(o, 'rage') && !incap(o) && gap(o, b) <= 5)) adv.push('Kurt totemi');
@@ -259,9 +292,9 @@ export function atkContext(s, a, b, at, actors, set = {}) {
   if (!at.melee && !at.touch && !(at.wpn && hasFeat(a, 'crossbow')) && !passive(a, 'close') && actors.some(o => o.team !== a.team && o.team !== 'neutral' && o.scene === a.scene && !incap(o) && o.hp > 0 && gap(a, o) <= 5)) dis.push('Dibinde düşman var');
   if (Array.isArray(at.rng) && d > at.rng[0] && !hasFeat(a, 'sharpshooter')) dis.push('Uzun menzil'); if (isPC(b) && cl(b, 'rogue') >= 18 && !incap(b)) adv.length = 0;
   const cv = at.melee || d <= 5 || (at.wpn && hasFeat(a, 'sharpshooter')) ? 0 : coverOf(s, a, b); let hi = 0; if (set.high !== false) { const dh = hAt(s, a.x, a.y) - hAt(s, b.x, b.y); if (!at.melee) hi = dh >= 1 ? 2 : dh <= -1 ? -2 : 0; }
-  const ad = adv.length && !dis.length ? 1 : dis.length && !adv.length ? -1 : 0; const ac = acOf(b) + cv, need = Math.min(20, Math.max(2, ac - at.hit - hi)); let p = (21 - need) / 20; const cm = critMin(a, at); p = Math.max(p, (21 - cm) / 20); if (ad > 0) p = 1 - (1 - p) ** 2; if (ad < 0) p = p * p;
-  const bd = list(a, 'atkDie').reduce((t, x) => t + (x[0] === '-' ? -2.5 : 2.5), 0); if (bd) p = Math.max(.05, Math.min(.95, p + bd / 20));
-  return { adv, dis, ad, cv, hi, ac, pct: Math.round(p * 100), d };
+  const ad = adv.length && !dis.length ? 1 : dis.length && !adv.length ? -1 : 0; const ac = acOf(b) + cv;
+  const p = attackChance(a, at, ac, hi, ad);
+  return { adv, dis, ad, cv, hi, ac, pct: Math.round(p * 100 + 1e-9), d };
 }
 export const parseDice = t => { const r = []; for (const x of String(t).replace(/\s/g, '').match(/[+-]?[^+-]+/g) || []) { const s = x[0] === '-' ? -1 : 1, b = x.replace(/^[+-]/, ''), k = b.match(/^(\d*)d(\d+)$/i); if (k) r.push({ s, n: Math.min(100, +(k[1] || 1)), f: Math.min(1000, +k[2]) }); else if (/^\d+$/.test(b)) r.push({ s, k: +b }); else return null; } return r; };
 export const avgDice = t => (parseDice(t) || []).reduce((a, x) => a + x.s * (x.k ?? x.n * (x.f + 1) / 2), 0);
