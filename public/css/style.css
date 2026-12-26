@@ -189,3 +189,77 @@ input::placeholder{text-transform:none!important}
 @media(max-width:900px){.duos.s3{grid-template-columns:1fr}.sno{grid-template-columns:1fr}#masa{top:150px;max-height:50vh}.oc{border-width:18px;padding:22px 8px 8px}.cos{width:44px;height:44px}.cos .ic{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.oc,.bl,.snl,.cos.dol{animation:none}}
 .snp>.x{position:absolute;right:-6px;top:-6px;width:40px;height:40px;border-radius:50%;background:#96281b;color:#fbeecb;font-size:19px;box-shadow:0 0 0 2px #4d110a}
+
+/* Zar ve Kül — aynı anda açık kalan hamle bölmeleri */
+#hot .dock {
+  container-type: inline-size;
+  min-width:0;
+  padding:6px 22px 4px 27px;
+  border-radius:14px 14px 9px 9px;
+  background:linear-gradient(170deg,#30261cf7,#191410fa 75%);
+}
+.dock .pips{padding:0 4px; margin:0 0 3px;gap:3px 14px}
+.dock .pips .nm2{font-size:19px}
+.dock .racks {
+  display:flex;flex-flow:row nowrap;align-items:stretch;gap:6px;
+  min-height:0;max-height:none;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior:contain;padding:0 1px 2px;scrollbar-width:thin;
+}
+.dock .tray{
+  --accent:#f4cf90;--shade:#52351d;
+  display:flex;flex-direction:column;flex:var(--cols) 1 0;
+  min-width:83px;background:linear-gradient(180deg,var(--shade),#16120ff2 97%);
+  border:1px solid color-mix(in srgb,var(--accent) 35%,#150f0a);
+  border-radius:7px;position:relative;overflow:hidden;
+}
+.dock .tray-sp{--accent:#dbbeff;--shade:#372855}
+.dock .tray-base{--accent:#a8e7df;--shade:#163e40}
+.dock .tray-cls{--accent:#ffbaa1;--shade:#522625}
+.dock .tray-item{--accent:#c5e8a3;--shade:#314325;min-width:65px}
+.dock .tray-fav{--accent:#ffe184;--shade:#55441b}
+.dock .tray-title{
+  display:flex;gap:2px;justify-content:center;align-items:center;
+  height:23px;white-space:nowrap;width:100%;font:700 15px/1 var(--body);color:var(--accent);
+  background:linear-gradient(90deg,#0002,transparent,#0002);letter-spacing:.03em;
+}
+.dock .tray-title:before,.dock .tray-title:after{content:'';height:1px;flex:1;margin:0 3px;background:currentColor;opacity:.28}
+.dock .tray-title i{font:700 17px/1 var(--body);opacity:.8}
+.dock .tray-title:is(:hover,:focus-visible){background:#ffefcd1c;color:#ffefcd}
+.dock .tray-grid{
+  display:grid;grid-template-columns:repeat(var(--slots, 1),var(--pitch,47px));
+  grid-auto-rows:var(--pitch,47px);place-items:center;justify-content:center;
+  padding:3px 0 4px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  max-height:calc(var(--pitch,47px) * 2 + 7px);
+  scrollbar-color:var(--accent) #120e0c60;scrollbar-width:thin;
+}
+.dock .tray.more-rows .tray-title i{color:#fff;transform:rotate(90deg)}
+.dock .single .tray-grid{justify-content:start;padding-left:5px}
+.dock .single .tray-title{flex-direction:row-reverse}
+.dock .tray .sb{
+  margin:0;width:calc(var(--pitch,47px) - 7px);height:calc(var(--pitch,47px) - 7px);
+  border-radius:7px;font-size:calc(var(--pitch,47px) * .56);
+  box-shadow:0 0 0 1px #090706, inset 0 0 0 1px color-mix(in srgb,var(--accent) 52%,#160f0b), inset 0 2px 3px #ffffff25,0 2px 3px #0009;
+}
+.dock .tray .sb:not(.tg,.sel){background:radial-gradient(ellipse at 50% 10%,var(--shade),#130f0e 112%)}
+.dock .tray .sb:is(:hover,:focus-visible,.sel){
+  transform:translateY(-1px);box-shadow:inset 0 0 0 2px #ffe5a0,0 0 7px #ffcf6aaa;
+  background:radial-gradient(circle,#775126,#302215);animation:none;
+}
+.dock .tray .sb::after{width:10px;height:10px;right:-1px;top:-1px}
+.dock .tray .sb kbd{left:-3px;top:-3px;font:700 11px/1 var(--body);padding:1px 3px;min-width:13px}
+.dock .tray .sb .rank{position:absolute;bottom:-2px;right:-2px;border:1px solid #9a80c4;background:#221934;color:#ecdaff;border-radius:4px;padding:0 3px;font:700 11px/13px var(--body)}
+.dock .tabs2{margin:0;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.dock .tabs2 button{font-size:15px;min-height:25px;padding:1px 9px;white-space:nowrap}
+.dock .tabs2 button.on{border-color:#d7ae68}
+@container (max-width:639px){
+  .dock .racks{gap:4px}
+  .dock .tray-title{font-size:14px;gap:2px}
+  .dock .tray-title:before,.dock .tray-title:after{margin:0 2px}
+  .dock .tabs2 button{font-size:14px;padding:1px 6px}
+  .dock .pips{gap:3px 8px}
+}
+@media(max-width:900px){
+  #hot .dock{padding:4px 8px 3px}
+  #hot:has(.dock){grid-template-columns:minmax(0,1fr) auto auto}
+  #hot:has(.dock) .orb{display:none}
+}

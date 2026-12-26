@@ -67,7 +67,7 @@ export const install = Room => {
     /** Tıkanan hedefi çözer: konuşulacak kişi kalmadıysa, aranacak sandık yoksa ya da düşman çoktan gittiyse yol açılır */
     unstick(sid = this.S.scene) {
       const S = this.S, n = S.plan?.nodes[sid], s = S.scenes[sid], g = n?.goal; if (!s || !g || g.done || !n.seen || S.combat || S.dialog?.npc || S.phase !== 'play') return; const L = Object.values(S.actors).filter(a => a.scene === sid && !a.dead && !R.isPC(a));
-      if (g.k === 'talk' && !L.some(a => a.talk && a.team === 'neutral' && !a.sur)) { this.E.log('Burada konuşacak kimse kalmadı, ama yol artık açık.', 'story'); this.goalDone(sid); } else if (g.k === 'free' && S.plan.auto && !L.some(a => a.talk && a.team === 'neutral' && !a.sur)) { this.E.log('Soruyu soran da cevabı bilen de gitti. İzler yine de sizi ileriye götürüyor.', 'story'); this.flag('yanlis'); this.goalDone(sid); } else if (g.k === 'find' && !Object.values(s.ob).some(o => R.OBJ[o.t]?.loot && (o.gold || o.items?.length))) this.goalDone(sid); else if (g.k === 'kill' && n.pop) this.killCheck(sid);
+      if (g.k === 'talk' && !L.some(a => this.isSpeaker(sid, a) && a.talk && a.team === 'neutral' && !a.sur)) { this.closeLostTalk(sid); } else if (g.k === 'free' && S.plan.auto && !L.some(a => a.talk && a.team === 'neutral' && !a.sur)) { this.E.log('Soruyu soran da cevabı bilen de gitti. İzler yine de sizi ileriye götürüyor.', 'story'); this.flag('yanlis'); this.goalDone(sid); } else if (g.k === 'find' && !Object.values(s.ob).some(o => R.OBJ[o.t]?.loot && (o.gold || o.items?.length))) this.goalDone(sid); else if (g.k === 'kill' && n.pop) this.killCheck(sid);
     },
     /** Ulaşılabilir ganimet yoksa haritanın uzak bir köşesine sandık koyar */
     stash(sid, must) {
