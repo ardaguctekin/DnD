@@ -75,7 +75,7 @@ export const CRXP = { 0: 10, .125: 25, .25: 50, .5: 100, 1: 200, 2: 450, 3: 700,
 
 // ---- Eşyalar ----
 const W = (n, dmg, type, p = '', o = {}) => ({ t: 'weapon', n, dmg, type, p: p.split(' ').filter(Boolean), ...o });
-export const ITEMS = {
+export let ITEMS = {
   club: W('Sopa', '1d4', 'bludgeoning', 'light', { ic: 'wood-club', g: 1, m: 'axe' }), dagger: W('Hançer', '1d4', 'piercing', 'finesse light thrown', { ic: 'plain-dagger', rng: [20, 60], g: 2, m: 'knife' }),
   handaxe: W('El Baltası', '1d6', 'slashing', 'light thrown', { ic: 'hatchet', rng: [20, 60], g: 5, m: 'axe' }), javelin: W('Cirit', '1d6', 'piercing', 'thrown', { ic: 'thrown-spear', rng: [30, 120], g: 1, m: 'staff' }),
   mace: W('Topuz', '1d6', 'bludgeoning', '', { ic: 'flanged-mace', g: 5, m: 'axe' }), quarterstaff: W('Asa', '1d6', 'bludgeoning', 'versatile', { ic: 'wizard-staff', v: '1d8', g: 1, m: 'staff' }), spear: W('Mızrak', '1d6', 'piercing', 'versatile thrown', { ic: 'stone-spear', v: '1d8', rng: [20, 60], g: 1, m: 'staff' }),
@@ -97,7 +97,7 @@ export const ITEMS = {
 // c: A aksiyon, B bonus, R reaksiyon, F bedava | tg: foe ally any self point | a: alan | ef: etki | z: bölge
 const E = (n, ic, d, m = {}, o = {}) => ({ n, ic, d, m, ...o });
 const S = (lv, n, en, ic, cl, c, rng, tg, d, o = {}) => ({ sp: 1, lv, n, en, ic, cl: cl.split(' '), c, rng, tg, d, ...o });
-export const ACTS = {
+export let ACTS = {
   parley: { n: 'Teslim ol!', ic: 'truce', c: 'A', tg: 'foe', rng: 30, fn: 'parley', d: 'Gözdağı ya da İkna ile düşmanı silah bırakmaya çağır. Canı azaldıkça ve sayıca üstün oldukça kolaylaşır. Hayvanlar ve ölüler sözden anlamaz.', base: 1 },
   dash: { n: 'Koşma', ic: 'run', c: 'A', tg: 'self', d: 'Bu tur hareketin hızın kadar artar.', fn: 'dash', base: 1 },
   disengage: { n: 'Geri Çekilme', ic: 'back-forth', c: 'A', tg: 'self', d: 'Bu tur hareketin fırsat saldırısı doğurmaz.', ef: E('Geri Çekilme', 'back-forth', 1, { noOA: 1 }, { good: 1, end: 'turn' }), base: 1 },
@@ -257,3 +257,9 @@ export const ZONES = {
 };
 export const PREGEN_NAMES = { barbarian: 'Tarkan Kurtboğan', bard: 'Lirena Sazende', cleric: 'Aldus Işıkveren', druid: 'Yosun Karaağaç', fighter: 'Borgan Demirel', monk: 'Sessiz Akın', paladin: 'Selvira Andiçen', ranger: 'Efe İzbilir', rogue: 'Fısıltı', sorcerer: 'Kor Ejderan', warlock: 'Morgana Kül', wizard: 'Zerdal Yıldızgezen' };
 export const RAND_NAMES = ['Aras', 'Toprak', 'Umay', 'Alkın', 'Börü', 'Selene', 'Kaan', 'Mira', 'Tilbe', 'Oğuz', 'Zeyra', 'Doruk', 'Elvan', 'Korkut', 'Asena', 'Bars', 'Nil', 'Ilgaz', 'Aybüke', 'Teoman'].flatMap(a => ['Taşyürek', 'Gölgegezer', 'Rüzgâroğlu', 'Külbasan', 'Ayışığı', 'Kargagöz'].map(b => a + ' ' + b));
+
+// Worker only. Local Node and browser keep their original registries.
+export function scopeData(wrap) {
+  ITEMS = wrap(ITEMS, 'ITEMS');
+  ACTS = wrap(ACTS, 'ACTS');
+}

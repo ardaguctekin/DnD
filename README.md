@@ -19,3 +19,7 @@ Nasıl oynandığı, kendi içeriğinizi eklemek ve kodun hangi dosyada olduğu 
 ## Lisans ve kaynaklar
 
 Kullanılan içeriklerin kaynakları ve lisansları [OKU-BENI.md](OKU-BENI.md) dosyasının sonundadır. Bu oyun resmî bir Dungeons & Dragons ürünü değildir.
+
+## Bulut seçeneği
+
+Ayrı kurulum, masa kayıtları, ücretsiz plan sınırları ve doğrulama adımları için [CLOUDFLARE.md](CLOUDFLARE.md) dosyasına bakın. Yerel çalıştırma seçeneği korunur.

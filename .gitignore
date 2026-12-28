@@ -11,3 +11,12 @@ desktop.ini
 .DS_Store
 .env
 .claude/
+
+# Cloudflare local tooling and private snapshots
+.wrangler/
+.dev.vars*
+.env.*
+dist/
+*.zk-save.json
+*.zk-backup
+*.bundle

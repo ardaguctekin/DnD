@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers";
 // Oda: oyuncular, komutlar, yetkiler, eşitleme ve kayıt
 import { EMO } from '../shared/emote.js'; import crypto from 'node:crypto';
 import { Engine, uid, Fail, rnd } from './engine.js';

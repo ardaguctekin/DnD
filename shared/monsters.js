@@ -3,7 +3,7 @@
 const M = (n, cr, ac, hp, spd, ab, type, look, a, o = {}) => ({ n, cr, ac, hp, spd, ab, type, look, a, multi: 1, ...o });
 const H = (m, o = {}) => ({ m, ...o });
 const S = 'slashing', P = 'piercing', B = 'bludgeoning';
-export const MONSTERS = {
+export let MONSTERS = {
   goblin: M('Goblin', .25, 15, 7, 30, [8, 14, 10, 10, 8, 8], 'humanoid', H('hooded', { sc: .68, skin: '#7fa04a', cloth: '#6b4a2f', w: 'sword' }), [['Pala', 4, [['1d6+2', S]], 5], ['Kısa Yay', 4, [['1d6+2', P]], [80, 320]]], { dv: 60, nimble: 1, sk: { stealth: 6 } }),
   goblinboss: M('Goblin Reisi', 1, 17, 21, 30, [10, 14, 10, 10, 8, 10], 'humanoid', H('barbarian', { sc: .78, skin: '#6d9440', cloth: '#8c2f24', hair: '#26231f', w: 'axe', sh: 1 }), [['Balta', 4, [['1d8+2', S]], 5], ['Cirit', 4, [['1d6+2', P]], [30, 120]]], { dv: 60, multi: 2, nimble: 1 }),
   kobold: M('Kobold', .125, 12, 5, 30, [7, 15, 9, 8, 7, 8], 'humanoid', H('rogue', { sc: .6, skin: '#b5613a', cloth: '#4d3a2a', w: 'knife', snout: 1 }), [['Hançer', 4, [['1d4+2', P]], 5], ['Sapan', 4, [['1d4+2', B]], [30, 120]]], { dv: 60, pack: 1 }),
@@ -68,3 +68,8 @@ export const MONSTERS = {
   merchant: M('Tüccar', 0, 11, 9, 30, [10, 12, 10, 13, 12, 14], 'humanoid', H('mage', { cloth: '#2f7a6a', w: 'none' }), [['Hançer', 3, [['1d4+1', P]], 5]]),
 };
 export const MTYPE = { humanoid: 'İnsansı', undead: 'Hortlak', beast: 'Hayvan', giant: 'Dev', monstrosity: 'Yaratık', elemental: 'Elemental', construct: 'Yapıt', ooze: 'Balçık', fiend: 'İblis', dragon: 'Ejderha', plant: 'Bitki' };
+
+// Worker only. Local Node and browser keep their original registries.
+export function scopeMonsters(wrap) {
+  MONSTERS = wrap(MONSTERS, 'MONSTERS');
+}

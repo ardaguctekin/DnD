@@ -1,1 +1,22 @@
-{"name":"zar-ve-kul","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server/server.js"},"engines":{"node":">=18"}}
+{
+  "name": "zar-ve-kul",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test server/game.test.js cloud/*.test.mjs",
+    "build": "node cloud/assets.mjs",
+    "cloud:dev": "npm run build && wrangler dev --local",
+    "cloud:check": "npm run build && wrangler deploy --dry-run --outdir dist/check",
+    "cloud:test": "npm run cloud:check && node cloud/integration.mjs",
+    "cloud:verify": "npm test && npm run cloud:test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}

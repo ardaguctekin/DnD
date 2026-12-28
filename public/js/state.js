@@ -9,7 +9,52 @@ let IC = {}; export const loadIcons = async () => { IC = await (await fetch('/as
 /** DM koltuğunda oturan: oyuncu gözüyle oynayan masa kurucusu burada sayılmaz */ export const isDM = () => isHost() && !(S.players[U.pid].eye && S.phase !== 'setup'); export const all = () => Object.values(S.actors); export const act = id => S.actors[id]; export const pcs = () => all().filter(R.isPC); export const mine = a => !!a && (isDM() || a.owner === U.pid); export const own = a => !!a && a.owner === U.pid; export const sel = () => act(U.sel); export const curA = () => S.combat ? act(S.combat.order[S.combat.i]) : null; export const inC = a => !!S.combat && !!a && S.combat.order.includes(a.id); export const myTurn = () => { const a = curA(); return !!a && mine(a) && !(R.isPC(a) && a.bot); };
 export const colorOf = a => R.isPC(a) ? S.players?.[a.owner]?.color || '#5fb7a5' : a.team === 'foe' ? '#e0503f' : a.team === 'pc' ? '#5cc48a' : '#d6c36a'; export const here = () => all().filter(a => a.scene === S.map?.id);
 let ws = null; export const net = { on: null, close: null }; let n = 0; const acks = new Map();
-export function connect(first) { return new Promise((res, rej) => { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); ws.onopen = () => { ws.send(JSON.stringify(first)); res(); }; ws.onerror = () => rej(new Error('Sunucuya bağlanılamadı.')); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.ack !== undefined) { const f = acks.get(m.ack); acks.delete(m.ack); f?.(); return; } net.on(m); }; ws.onclose = () => { for (const f of acks.values()) f(); acks.clear(); net.close?.(); }; }); }
+export const cloud=!!document.querySelector('meta[name="zk-cloud"]');
+export function connect(first) {
+  return new Promise((res,rej)=>{
+    let suffix='';
+    if(cloud) {
+      if(first.c==='create') {
+        suffix='?new=1';
+        if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+          const roomKey=prompt('Yeni masa açma anahtarı');
+          if(!roomKey) return rej(Error('Masa açılmadı.'));
+          first={...first,roomKey};
+        }
+      } else suffix='?room='+encodeURIComponent(first.code);
+    }
+    const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'+suffix);
+    ws?.close();
+    ws=socket;
+    let ready=Promise.resolve(),opened=false;
+    socket.onopen=()=>{opened=true;socket.send(JSON.stringify(first));res();};
+    socket.onerror=()=>rej(new Error('Sunucuya bağlanılamadı.'));
+    socket.onmessage=e=>{
+      const m=JSON.parse(e.data);
+      if(m.hi && cloud) {
+        ready=fetch('/api/session',{method:'POST',headers:{'x-room':m.hi.code,'x-token':m.hi.token}})
+          .then(r=>{if(!r.ok) throw Error();})
+          .catch(()=>toast('Görsel oturumu açılamadı. Sayfayı yenile.'));
+      }
+      ready.then(()=>{
+        if(socket!==ws) return;
+        if(m.reload) return location.reload();
+        if(m.ack!==undefined) {const f=acks.get(m.ack);acks.delete(m.ack);f?.();return;}
+        net.on(m);
+      });
+    };
+    socket.onclose=e=>{
+      if(socket!==ws) return;
+      for(const f of acks.values()) f();
+      acks.clear();
+      if(e.code===4003 || e.code===4010) {
+        if(U.joined) {U.joined=false;toast('Oturum durdu. Yeniden bağlanmak için sayfayı yenile.');}
+        return;
+      }
+      if(opened) net.close?.();
+    };
+  });
+}
 export function send(c, o = {}) { if (ws?.readyState !== 1) return Promise.resolve(); const k = ++n; ws.send(JSON.stringify({ c, _n: k, ...o })); return new Promise(r => { acks.set(k, r); setTimeout(() => { if (acks.delete(k)) r(); }, 90000); }); }
 let tt; export function toast(t) { const d = document.createElement('div'); d.textContent = t; $('#toast').append(d); setTimeout(() => d.remove(), 3100); }
 export function banner(t, s = '', cl = '') { $('#banner').className = cl; $('#banner').innerHTML = `<div>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</div>`; clearTimeout(tt); tt = setTimeout(() => $('#banner').innerHTML = '', cl ? 1500 : 2200); }
