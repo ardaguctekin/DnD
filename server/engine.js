@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers";
 // Savaş ve kural motoru. Sunucu tek yetkilidir; istemciler yalnızca istek gönderir.
 import crypto from 'node:crypto';
 import * as R from '../shared/rules.js';

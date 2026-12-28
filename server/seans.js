@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers";
 // Seansın akışı: DM'siz masa, hazır kahramanlar ve yoldaşlar, birlikte yürüme, serbest eylem, inceleme,
 // yardım, kamp gecesi, teslim olma, geri çekilme, yenilgi, zar oyunu, günce ve istatistik.
 import { uid, Fail, rnd } from './engine.js'; import * as R from '../shared/rules.js'; import { ACTS, ITEMS, SKILLS, AB, CLASSES, RACES, CRXP } from '../shared/data.js'; import { MONSTERS } from '../shared/monsters.js'; import { MAXLV, RUMORS, loot, encounter, BIOME, npcName } from '../shared/extra.js'; import { GENI } from '../shared/maps.js'; import { ROLES } from '../shared/talk.js';

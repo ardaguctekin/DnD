@@ -39,7 +39,12 @@ function openTunnel(kind) {
   const see = d => { buf = (buf + d).slice(-6000); const m = buf.match(re); if (m && !got) { got = true; fails = 0; pub = m[0]; console.log(`\n  ARKADASLARINA GONDER:  ${pub}\n  (Oyundaki "Davet et" dugmesi oda baglantisini hazir verir.)\n\n  Bu pencere acik kaldigi surece oyun calisir.\n`); } }; c.stdout.on('data', see); c.stderr.on('data', see);
   const giveUp = setTimeout(() => { if (!got) c.kill(); }, 45000); c.on('error', () => { }); c.on('close', () => { clearTimeout(giveUp); if (closing) return; if (got) { pub = null; console.log('  Baglanti koptu, yeni adres aliniyor...'); } if (++fails > 6) return console.log('  Internet baglantisi acilamadi. OKU-BENI dosyasindaki diger yollara bak.'); const next = kind === 'cf' && !got ? 'ssh' : cf ? 'cf' : 'ssh'; if (kind === 'cf' && !got) console.log('  Cloudflare baglanamadi, yedek yol deneniyor...'); setTimeout(() => openTunnel(next), 3000); });
 }
-const lan = () => Object.values(os.networkInterfaces()).flat().filter(i => i.family === 'IPv4' && !i.internal).map(i => `http://${i.address}:${PORT}`);
+// Some restricted hosts allow localhost but cannot enumerate LAN adapters.
+const lan = () => {
+  try {
+    return Object.values(os.networkInterfaces()).flat().filter(i => i.family === 'IPv4' && !i.internal).map(i => `http://${i.address}:${PORT}`);
+  } catch { return []; }
+};
 // ---- websocket ----
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4e6 });
 wss.on('connection', ws => {
