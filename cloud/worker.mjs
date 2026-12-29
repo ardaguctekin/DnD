@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { randomBytes, randomInt } from 'node:crypto';
 import { CloudRoom } from './table.mjs';
+import { campaignSummary } from '../server/campaign.js';
 import { catalogs, emptyPack } from './catalog.mjs';
 import { applyPack } from '../shared/extra.js';
 import basePack from '../dist/static/icerik.json';
@@ -97,6 +98,15 @@ export class GameTable extends DurableObject {
           server.serializeAttachment({code,create:url.searchParams.get('new')==='1',dev:dev(url),at:Date.now(),budget:60});
           return new Response(null,{status:101,webSocket:client});
         }
+        // Reading the list must never wake the game engine or advance a turn.
+        if(path==='/api/campaign') {
+          const saved=this.db.record('auto');
+          check(saved?.state.code===code,'Oda bulunamadı.',404);
+          const item=campaignSummary(saved.state,req.headers.get('x-token'),saved.savedAt);
+          check(item,'Oturum doğrulanamadı.',403);
+          if(item.role==='dm') item.manual=this.db.has('manual');
+          return json(item);
+        }
         const im=imageRE.exec(path);
         const r=this.current();
         check(r && r.S.code===code,'Oda bulunamadı.',404);
@@ -132,8 +142,11 @@ export class GameTable extends DurableObject {
         check(r.isDM(pid),'Yalnızca DM kullanabilir.',403);
         check(!r.busy && !r.asks.size,'Devam eden hamlenin bitmesini bekle.',409);
         if(path==='/api/save') {
-          const data=portable(r.S);
-          this.db.save('manual',data.state);
+          const state=r.snapshot();
+          this.ctx.storage.transactionSync(()=>{
+            this.db.save('auto',state);
+            this.db.save('manual',portable(state).state);
+          });
           return json({ok:true});
         }
         if(path==='/api/export') return json(portable(r.S));

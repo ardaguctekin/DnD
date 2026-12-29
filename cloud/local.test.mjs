@@ -17,7 +17,10 @@ test('Local Node still serves the lobby and reloads an on-disk room', {timeout:2
   await new Promise(done=>probe.close(done));
   let server,socket;
   t.after(()=>{socket?.terminate();server?.kill();rmSync(dir,{force:true,recursive:true});});
-  async function start(first){
+  function api({code,token},route='/api/campaign') {
+    return fetch(host+route,{method:'POST',headers:{'x-room':code,'x-token':token}});
+  }
+  async function start(first,beforeJoin){
     server=spawn(process.execPath,['server/server.js'],{
       env:{...process.env,SAVE_DIR:dir,PORT:String(port),CLOUDFLARED:'',OPEN_BROWSER:''},
       stdio:['ignore','pipe','inherit']});
@@ -25,6 +28,7 @@ test('Local Node still serves the lobby and reloads an on-disk room', {timeout:2
     const page=await (await fetch(host)).text();
     assert(page.includes('Zar ve Kül')&&!page.includes('zk-cloud'));
     assert(Array.isArray((await (await fetch(host+'/link')).json()).lan));
+    if(beforeJoin) await beforeJoin();
     socket=new WebSocket(host.replace('http','ws')+'/ws');
     await once(socket,'open');
     const got=once(socket,'message');
@@ -39,9 +43,19 @@ test('Local Node still serves the lobby and reloads an on-disk room', {timeout:2
     const exited=once(server,'exit');server.kill('SIGTERM');await exited;
   }
   const gm=await start({c:'create',name:'test',player:'local'});
+  assert.equal((await api({...gm,token:'wrong'},'/api/save')).status,403);
+  assert.deepEqual(await (await api(gm,'/api/save')).json(),{ok:true});
   await wait(2200);
   await stop();
-  const again=await start({c:'join',code:gm.code,token:gm.token});
+  const again=await start({c:'join',code:gm.code,token:gm.token},async()=>{
+    assert.equal((await api({...gm,token:'wrong'})).status,403);
+    assert.equal((await api({...gm,code:'../AA'})).status,400);
+    const summary=await (await api(gm)).json();
+    assert.equal(summary.name,'test');
+    assert.equal(summary.role,'dm');
+    assert(summary.savedAt>0);
+    assert(!JSON.stringify(summary).includes(gm.token));
+  });
   assert.deepEqual(again,gm);
   await stop();
 });

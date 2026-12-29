@@ -42,16 +42,20 @@ export class Slots {
     });
   }
   save(slot,state) {
-    const bytes = enc.encode(JSON.stringify({schema:1,state}));
+    const bytes = enc.encode(JSON.stringify({schema:1,savedAt:Date.now(),state}));
     check(bytes.length<=STATE_BYTES,'Kayıt 8 MiB sınırını aştı.',413);
     this.write(slot,bytes);
   }
-  load(slot) {
+  has(slot) {
+    return this.exists && !!this.sql.exec('SELECT 1 FROM chunks WHERE slot=? LIMIT 1',slot).toArray().length;
+  }
+  load(slot) { return this.record(slot)?.state ?? null; }
+  record(slot) {
     const bytes = this.read(slot);
     if(!bytes) return null;
     const data = JSON.parse(dec.decode(bytes));
     check(data.schema===1 && data.state?.v===1,'Kayıt sürümü desteklenmiyor.',409);
-    return data.state;
+    return data;
   }
   image(name,bytes) {
     const used=this.sql.exec("SELECT coalesce(sum(length(body)),0) AS total FROM chunks WHERE slot LIKE 'img:%'").one().total;

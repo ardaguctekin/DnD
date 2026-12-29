@@ -8,7 +8,7 @@ Arkadaşlarınla tarayıcıdan oynanan, 3B haritalı ve savaşı kendi yürüten
 2. Tarayıcı açılır. Adını yaz, "Masayı kur, DM ol" de.
 3. Oyunda **Davet et** düğmesine bas, çıkan bağlantıyı arkadaşlarına gönder. Onların bir şey kurması gerekmez.
 
-Siyah pencere açık kaldığı sürece oyun çalışır. Bağlantı adresi her açılışta değişir, oda kodu ve kayıt aynı kalır. Eski odana "Son maceraya dön" ile girersin.
+Siyah pencere açık kaldığı sürece yerel oyun çalışır. Geçici internet adresi her açılışta değişebilir. Oda kodu ve kayıt aynı kalır. Aynı site adresini aynı tarayıcı profiliyle açtığında **Devam Et** listesinden kampanyanı seçebilirsin.
 
 Windows Güvenlik Duvarı sorarsa: "İzin ver" yalnızca aynı ağdan katılacaklar için gerekir, internet bağlantısı iki durumda da çalışır.
 
@@ -22,7 +22,7 @@ Bağlantıyı bilen herkes odaya katılabilir, bu yüzden yalnızca arkadaşlar�
 
 ## Kayıtlar
 
-Her şey `saves` klasörüne otomatik yazılır. Yedek için bu klasörü kopyala.
+Yerel sürüm oyunları `saves` klasörüne otomatik yazar. DM hazırlıkta **Kayıtlar**, oyunda **Esc → Kampanya kayıtları** menüsünden **Şimdi kaydet** veya **Kaydet ve ana ekrana dön** seçebilir. Yerel sürüm güncel oda dosyasını hemen yazar. Yedek için bu klasörü kopyala ve özel tut. Bulut sürümünün ayrı elle kaydı ve dışa aktarma adımları için [bulut rehberine](CLOUDFLARE.md) bak.
 
 ## Oyunu hazırlamak (DM)
 
