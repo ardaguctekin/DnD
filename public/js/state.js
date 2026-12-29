@@ -55,7 +55,22 @@ export function connect(first) {
     };
   });
 }
-export function send(c, o = {}) { if (ws?.readyState !== 1) return Promise.resolve(); const k = ++n; ws.send(JSON.stringify({ c, _n: k, ...o })); return new Promise(r => { acks.set(k, r); setTimeout(() => { if (acks.delete(k)) r(); }, 90000); }); }
+export function send(c, o = {}) {
+  if (ws?.readyState !== 1) return Promise.resolve();
+  const k = ++n;
+  ws.send(JSON.stringify({ c, _n: k, ...o }));
+  // These messages go straight to the server and have no command acknowledgement.
+  if (c === 'ping' || c === 'chat' || c === 'ans') return Promise.resolve();
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { if (acks.delete(k)) resolve(); }, 90000);
+    acks.set(k, () => { clearTimeout(timer); resolve(); });
+  });
+}
+export function checkSaveReady() {
+  if (ws?.readyState !== 1) throw Error('Kayıt için bağlantının kurulmasını bekle.');
+  // The HTTP save request could otherwise overtake the last WebSocket command.
+  if (acks.size) throw Error('Son hamle tamamlanınca tekrar kaydet.');
+}
 let tt; export function toast(t) { const d = document.createElement('div'); d.textContent = t; $('#toast').append(d); setTimeout(() => d.remove(), 3100); }
 export function banner(t, s = '', cl = '') { $('#banner').className = cl; $('#banner').innerHTML = `<div>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</div>`; clearTimeout(tt); tt = setTimeout(() => $('#banner').innerHTML = '', cl ? 1500 : 2200); }
 export const fmt = t => esc(t).replace(/@(.+?)@/g, '<span class="nm">$1</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)_(.+?)_(?=$|\s)/g, '$1<i>$2</i>');

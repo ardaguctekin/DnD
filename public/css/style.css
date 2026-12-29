@@ -263,3 +263,16 @@ input::placeholder{text-transform:none!important}
   #hot:has(.dock){grid-template-columns:minmax(0,1fr) auto auto}
   #hot:has(.dock) .orb{display:none}
 }
+
+/* Kampanya seçimi */
+.lob .campaignList{display:grid;gap:10px;max-height:min(52vh,490px);overflow:auto;overscroll-behavior:contain;padding:4px}
+.lob .campaignRow{display:grid;position:relative;gap:3px;text-align:left;overflow-wrap:anywhere;padding:12px 32px 12px 14px;background:#fff3cf66;color:var(--ink);font:inherit;border:1px solid var(--ln);border-left:4px solid var(--rub);border-radius:3px}
+.lob button.campaignRow::after{content:"›";position:absolute;right:12px;align-self:center;font:700 32px var(--disp);color:var(--rub)}
+.lob button.campaignRow{cursor:pointer}
+.lob button.campaignRow:is(:hover,:focus-visible){background:#fff1c7cc;outline:2px solid var(--rub);outline-offset:1px}
+.lob .campaignRow strong{color:var(--rub);font:700 23px/1.12 var(--disp)}
+.lob .campaignRow small{font-size:15px;color:#644527}
+.lob .campaignRow.missing{border-left-color:var(--ln);padding:10px;background:transparent}
+.bd0>header{flex-wrap:wrap}
+.bd0>header h1{overflow-wrap:anywhere}
+@media(max-width:1100px){.bd0>header{gap:6px}.bd0>header .mut{display:none}}

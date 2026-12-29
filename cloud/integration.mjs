@@ -2,6 +2,7 @@
 import { Room } from '../server/room.js';
 import { GENI } from '../shared/maps.js';
 import { cleanSave } from '../public/js/save-file.js';
+import { loadCampaigns, resumeRequest } from '../public/js/campaigns.js';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import WebSocket from '../server/vendor/ws/index.js';
 import { once } from 'node:events';
@@ -80,7 +81,7 @@ async function closeAll(){
 }
 async function test(){
   await start(1);
-  for(const p of ['/','/oda/ABCDE','/shared/rules.js','/assets/hareket.bin','/icerik.json','/js/state.js']) {
+  for(const p of ['/','/oda/ABCDE','/shared/rules.js','/assets/hareket.bin','/icerik.json','/js/state.js','/js/campaigns.js']) {
     const res=await fetch(origin+p);
     assert.equal(res.status,200,p);
     await res.arrayBuffer();
@@ -89,6 +90,11 @@ async function test(){
   await connect({c:'create',player:'Fail'},true);
   const dm=await connect({c:'create',player:'DM',name:'Test',roomKey:key});
   const code=dm.hi.code;
+  const setup=await success(dm,'/api/campaign');
+  assert.equal(setup.phase,'setup');
+  assert.equal(setup.manual,false);
+  await success(dm,'/api/save');
+  assert.equal((await success(dm,'/api/campaign')).manual,true);
   const others=await Promise.all([1,2,3,4].map(i=>connect({c:'join',player:'Player '+i,code})));
   const party=[dm,...others];
   const tickets=party.map(p=>p.hi);
@@ -117,6 +123,11 @@ async function test(){
   const {url}=await success(dm,'/upload',image);
   assert.equal((await fetch(origin+url)).status,403);
   const otherDM=await connect({c:'create',player:'Other',name:'Other',roomKey:key});
+  for(const token of ['', otherDM.hi.token]) {
+    const forbidden=await api({hi:{code,token}},'/api/campaign');
+    assert.equal(forbidden.status,403);
+    assert(!JSON.stringify(await forbidden.json()).includes('Test'));
+  }
   const otherSession=await api(otherDM,'/api/session');
   const otherCookie=otherSession.headers.get('set-cookie').split(';')[0];
   assert.equal((await fetch(origin+url,{headers:{cookie:otherCookie}})).status,403);
@@ -163,9 +174,31 @@ async function test(){
   await closeAll();
   await mf.dispose();
   await start(2);
+  // Bring back only the existing browser keys. No "last" shortcut or in-memory game.
+  const keys=new Map([otherDM.hi,dm.hi].map(h=>['tok:'+h.code,h.token]));
+  const browser={length:keys.size,key:i=>[...keys.keys()][i],getItem:k=>keys.get(k)??null};
+  const list=await loadCampaigns(browser,(route,opts)=>
+    fetch(origin+route,{...opts,headers:{...opts.headers,Origin:origin}}));
+  assert.equal(list.length,2);
+  assert.equal(list.find(x=>x.code===otherDM.hi.code).name,'Other');
+  const selected=list.find(x=>x.code===code);
+  assert.equal(selected.name,last.state.name);
+  assert.equal(selected.role,'dm');
+  assert.equal(selected.manual,true);
+  assert.equal(selected.phase,'play');
+  assert.equal(selected.scene,last.state.scenes[last.state.scene].n);
+  assert.equal(selected.round,last.state.combat.round);
+  assert(selected.savedAt>0);
+  const playerRes=await api(others[0],'/api/campaign');
+  assert.match(playerRes.headers.get('cache-control'),/no-store/);
+  const player=await playerRes.json();
+  assert.deepEqual(Object.keys(player).sort(),['code','day','name','phase','role','round','savedAt','scene']);
+  assert.equal(player.role,'player');
+  assert.equal(player.savedAt,selected.savedAt);
+  console.log('PASS: Continue lists two saved campaigns after restart without joining or changing either');
   const resumed=[];
   for (const {token,pid} of tickets) {
-    const p=await connect({c:'join',code,token});
+    const p=await connect(pid===dm.hi.pid ? resumeRequest(browser,selected.code) : {c:'join',code,token});
     assert.equal(p.hi.pid,pid);
     resumed.push(p);
   }
@@ -190,6 +223,7 @@ async function test(){
   await final.cmd('dm:role',{pid:rejoin.hi.pid,role:'kick'});
   await until(()=>rejoin.socket.readyState!==1,'kick');
   assert.equal((await api(rejoin,'/api/session')).status,403);
+  assert.equal((await api(rejoin,'/api/campaign')).status,403);
   await connect({c:'join',code,token:tickets[1].token},true);
   console.log('PASS: manual snapshot, restore, export, import, rollback and kick');
   const legacy=new Room(Room.fresh('TEST1','Old campaign'),()=>{});

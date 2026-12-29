@@ -1,13 +1,13 @@
-// Only loaded by the cloud build. The existing PC/scene export stays available.
-import { A,S,modal,win,toast,confirmBox,isHost,closeModal } from './state.js';
+// Both servers can save on demand. Only the cloud server keeps a separate checkpoint.
+import { A,S,cloud,modal,win,toast,confirmBox,isHost,closeModal,checkSaveReady } from './state.js';
 import { packArchive, unpackArchive, refs, cleanSave } from './save-file.js';
 
 async function post(route,body) {
-  const res=await fetch(route,{method:'POST',headers:{
+  const res=await fetch(route,{method:'POST',redirect:'error',headers:{
     'x-room':S.code,'x-token':localStorage['tok:'+S.code]||''
   },body});
-  const d=await res.json().catch(()=>({}));
-  if(!res.ok) throw Error(d.error || 'Kayıt hizmeti yanıt vermiyor.');
+  const d=await res.json().catch(()=>null);
+  if(!res.ok || !d) throw Error(d?.error || 'Kayıt hizmeti yanıt vermiyor.');
   return d;
 }
 let busy=false;
@@ -20,19 +20,29 @@ async function run(fn) {
 }
 A.cloudSaves=()=>{
   if(!isHost()) return;
-  modal(win('Masa kayıtları','<div class="stk">'+
-    '<p>Her tamamlanan hamle otomatik kaydolur. Elle kayıt ayrı tutulur. Yeni elle kayıt bir öncekinin yerine geçer.</p>'+
+  const info = cloud
+    ? 'Devam Et son otomatik kaydı açar. Her masada bir de elle kayıt bulunabilir. Yeniden kaydedersen önceki elle kaydın üzerine yazılır.'
+    : 'Oyun otomatik kaydolur. Şimdi kaydedersen güncel durum hemen diske yazılır.';
+  modal(win('Kampanya kayıtları','<div class="stk">'+
+    '<p>'+info+'</p>'+
     '<button class="btn pri" data-do="saveNow">Şimdi kaydet</button>'+
+    '<button class="btn" data-do="saveExit">Kaydet ve ana ekrana dön</button>'+
+    (cloud ?
     '<button class="btn" data-do="loadNow">Elle kaydedilen noktaya dön</button>'+
     '<button class="btn" data-do="recoverNow">Son geri yüklemeyi geri al</button>'+
     '<button class="btn" data-do="exportNow">Görsellerle birlikte yedek indir</button>'+
     '<button class="btn" data-do="importNow">Kayıt dosyasını içe aktar</button>'+
-    '<p class="mut">Yedek DM notlarını da içerir. Oyuncu anahtarları dahil edilmez. Başka masadan gelen kahramanları DM yeniden dağıtabilir.</p></div>'));
+    '<p class="mut">Yedek DM notlarını da içerir. Oyuncu anahtarları dahil edilmez. Başka masadan gelen kahramanları DM yeniden dağıtabilir.</p>' : '')+'</div>'));
 };
-A.saveNow=()=>run(async()=>{
-  await post('/api/save');
-  closeModal(); toast('Masa kaydedildi.');
+const save=exit=>run(async()=>{
+  checkSaveReady();
+  const result=await post('/api/save');
+  if(result.ok!==true) throw Error('Kayıt doğrulanamadı. Tekrar dene.');
+  if(exit) return A.leave();
+  closeModal(); toast('Kampanya kaydedildi.');
 });
+A.saveNow=()=>save(false);
+A.saveExit=()=>save(true);
 const load=(route)=>confirmBox('Tüm masa geri yüklensin mi? Herkes yeniden bağlanacak.','Geri yükle',
   ()=>run(async()=>{await post(route);location.reload();}));
 A.loadNow=()=>load('/api/restore');

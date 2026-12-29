@@ -1,13 +1,15 @@
 # Zar ve Kül • Bulut sürümü
 
-Bu dal canlıya çıkmadı. İnternet adresi ancak Cloudflare yayını başarıyla bitip gerçek HTTPS ve WebSocket bağlantıları kontrol edildikten sonra paylaşılabilir. Bu paketi çalıştırmak kendi başına yayın yapmaz.
+Canlı oyun için [Zar ve Kül](https://zar-ve-kul.ceyhunyenerr.workers.dev/) adresini açın. Geliştirme dallarındaki değişiklikler ana dala birleştirilip yayın tamamlanınca bu adreste görünür.
 
 ## Oynama ve yedekleme
 
 - Windows sürümünde mevcut `BASLAT.bat` ve Node sunucusu çalışır. Yerel kayıtlar `saves` klasöründe kalır.
 - Yayımlanan sürümde GM yeni masayı açarken özel masa açma anahtarını girer. Anahtar oyunculara dağıtılmaz. Oyuncular **Davet et** bağlantısıyla gelir. Oda kodunu bilenler yeni oyuncu olarak katılabilir.
 - Aynı cihaz ve tarayıcı profilini kullanın. Kimlik anahtarları siteye ait tarayıcı depolamasında tutulur. Gizli sekme kapanırsa veya site verileri silinirse aynı kimlikle dönülemez. Başka bir DM, oyuncuya tekrar yetki ve karakter verebilir. Tek DM iseniz dışa aktardığınız yedeği saklayın.
-- **Esc → Masa kayıtları** veya **Davet et → Masa kayıtları** üzerinden manuel kayıt alın. Otomatik kayıt tamamlanan hamleyi saklar. Manuel kayıt ayrı bir yuvaya yazılır. Yeniden yükleme öncesinde mevcut durum ek bir geri dönüş yuvasına alınır.
+- DM olarak hazırlıkta **Kayıtlar**, oyunda **Esc → Kampanya kayıtları** menüsünü açın. **Şimdi kaydet** ile oynarken kayıt alabilirsiniz. **Kaydet ve ana ekrana dön** seçeneği sunucu kaydı onayladıktan sonra masadan ayrılır. Diğer oyuncular oyuna devam edebilir.
+- Daha sonra ana sayfada **Devam Et** seçeneğine basın. Aynı tarayıcı ve site adresinde daha önce girdiğiniz kampanyalar görünür. Ad, oda kodu, rol ve son kayıt zamanına göre masanızı seçin. Eski kayıtlarda tarih ilk yeni kayıttan sonra görünür.
+- **Devam Et** sizi masanın en güncel durumuna bağlar. Son tamamlanan hamle otomatik kaydedilir. Her masa için tek bir elle kayıt ayrı tutulur. DM **Elle kaydedilen noktaya dön** seçeneğini onaylarsa tüm masa o noktaya döner. Önceki durum bir geri dönüş yuvasında saklanır.
 - **Görsellerle birlikte yedek indir** seçeneği bir `.zk-backup` dosyası oluşturur. DM notları ve özel oyun içeriği bulunur. Giriş anahtarları ve görsel çerezleri dışarı verilmez. Yedeği özel tutun. Yalnız güvendiğiniz kendi dosyanızı açın.
 - **Kayıt dosyasını içe aktar** için yeni bir masa açmak en güvenli seçimdir. Eski Windows kaydı için `saves/ODA.json` ve bu kayıtta kullanılan `saves/up` görsellerini aynı seçimde ekleyin. Gerekirse görselleri önce JSON dosyasının yanına kopyalayın. Tarayıcı eski giriş anahtarlarını yüklemeden önce ayıklar. Eski dosyaları silmeyin.
 - Aktarım hedef masanın kimlik ve yetkilerini korur. Eşleşmeyen karakterler içe aktaran DM’ye atanır. Oyuncular katılınca karakterleri yeniden dağıtın. Geri yüklemede tüm istemciler yenilenir.
